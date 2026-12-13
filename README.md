@@ -1,545 +1,463 @@
-# windows-server-workload-migration-azure
 
-
-# Windows Server Workload Migration & Backup Automation on Azure
+# Azure Windows Server Migration, Hybrid Connectivity & CI/CD Automation
 
 ![Azure](https://img.shields.io/badge/Cloud-Microsoft%20Azure-0078D4)
-![Windows Server](https://img.shields.io/badge/OS-Windows%20Server-0078D4)
-![IIS](https://img.shields.io/badge/Web-IIS-5E5E5E)
+![Windows Server](https://img.shields.io/badge/OS-Windows%20Server%202022-0078D6)
+![IIS](https://img.shields.io/badge/Web%20Server-IIS-0078D4)
 ![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927)
+![Azure DevOps](https://img.shields.io/badge/CI%2FCD-Azure%20DevOps-0078D7)
 ![PowerShell](https://img.shields.io/badge/Automation-PowerShell-5391FE)
-
-An infrastructure migration project focused on preparing Windows Server workloads on Microsoft Azure, configuring IIS applications, establishing SQL Server connectivity, and implementing automated database backups using PowerShell.
-
-> **Confidentiality:** This is an anonymized technical case study. Client identities, employer information, internal infrastructure details, application names, IP addresses, credentials, and proprietary configurations have been excluded.
-
----
-
-## Table of Contents
-
-- [Project Overview](#project-overview)
-- [Objectives](#objectives)
-- [Technology Stack](#technology-stack)
-- [Migration Scope](#migration-scope)
-- [Architecture](#architecture)
-- [Implementation](#implementation)
-- [IIS Configuration](#iis-configuration)
-- [SQL Server Configuration](#sql-server-configuration)
-- [Backup Automation](#backup-automation)
-- [Scheduled Backups](#scheduled-backups)
-- [Troubleshooting](#troubleshooting)
-- [Security Considerations](#security-considerations)
-- [Validation](#validation)
-- [Skills Demonstrated](#skills-demonstrated)
-- [Resume Highlights](#resume-highlights)
-- [Confidentiality Notice](#confidentiality-notice)
-
----
 
 ## Project Overview
 
-The project involved migrating application-level workloads from an existing Windows Server environment to a destination Windows Server hosted on Microsoft Azure.
+This project documents an anonymized infrastructure migration involving Windows Server workloads, IIS-hosted applications, and SQL Server databases from an on-premises environment to Microsoft Azure.
 
-Instead of migrating the complete virtual machine image, the approach focused on migrating application components, configurations, database dependencies, and operational processes.
+The project focused on establishing Azure infrastructure, hybrid network connectivity, application hosting, database configuration, and deployment automation using Azure DevOps.
 
-### Key Activities
+The objective was to build a structured migration environment while maintaining secure connectivity between on-premises infrastructure and Azure.
 
-- Prepared destination Windows Server infrastructure.
-- Installed and configured IIS.
-- Configured websites, application pools, and bindings.
-- Migrated application configuration dependencies.
-- Installed and configured SQL Server Express.
-- Validated database connectivity.
-- Automated SQL database backups using PowerShell.
-- Integrated NAS-based backup storage.
-- Configured Microsoft 365 email notifications.
-- Prepared recurring backup scheduling.
+All company-specific information, application names, internal addresses, credentials, and proprietary configurations have been excluded.
 
 ## Objectives
 
-1. Prepare Windows Server infrastructure on Azure.
-2. Configure IIS for migrated applications.
-3. Configure SQL Server and database connectivity.
-4. Update application configuration dependencies.
-5. Automate database backups using PowerShell.
-6. Store backups on network-attached storage.
-7. Implement backup success and failure notifications.
-8. Establish recurring backup execution.
-9. Validate application and infrastructure functionality.
-
----
+- Prepare Azure infrastructure for application workload migration.
+- Deploy and configure Windows Server 2022 on Azure.
+- Establish hybrid connectivity using Site-to-Site VPN architecture.
+- Configure IIS for application hosting.
+- Configure SQL Server and database connectivity.
+- Migrate application configuration to the new environment.
+- Configure Azure DevOps self-hosted agent infrastructure.
+- Automate application deployment through Azure DevOps pipelines.
+- Automate SQL Server database backups using PowerShell.
+- Validate application availability and troubleshoot migration issues.
 
 ## Technology Stack
 
-| Category | Technology |
+| Category | Technologies |
 |---|---|
-| Cloud Platform | Microsoft Azure |
+| Cloud | Microsoft Azure |
+| Compute | Azure Virtual Machines |
 | Operating System | Windows Server 2022 |
-| Web Server | IIS 10 |
-| Database | Microsoft SQL Server Express |
-| Scripting | Windows PowerShell |
-| SQL Automation | SQL Server PowerShell Module / SMO |
-| IIS Management | IIS AppCmd |
-| Backup Storage | NAS / SMB Network Share |
-| Scheduling | Windows Task Scheduler |
-| Notifications | Microsoft 365 SMTP |
-| Diagnostics | PowerShell, Windows Event Logs, curl |
+| Networking | Azure VNet, Subnets, NSG |
+| Hybrid Connectivity | Azure VPN Gateway, Site-to-Site VPN, IPsec/IKE |
+| On-premises Network | Firewall/VPN appliance |
+| Web Hosting | IIS 10 |
+| Application Runtime | ASP.NET Core / .NET |
+| Database | Microsoft SQL Server |
+| CI/CD | Azure DevOps Pipelines |
+| Build & Deployment | Self-hosted Azure DevOps Agent |
+| Scripting | PowerShell |
+| Security | NSG, Windows Firewall, SSL/TLS |
+| Backup | SQL Server Backup, PowerShell, Network Storage |
 
----
+## High-Level Architecture
 
-## Migration Scope
+The architecture consists of an on-premises network connected to an Azure virtual network through a Site-to-Site VPN design.
 
-### Included
-
-- IIS website configuration.
-- Application pools and environment variables.
-- HTTP and HTTPS bindings.
-- Application deployment directories.
-- Application connection strings.
-- SQL Server setup and connectivity.
-- Database backup automation.
-- Network storage integration.
-- Operational logging and notifications.
-
-### Excluded
-
-- Full virtual machine image migration.
-- Operating system disk migration.
-- Physical-to-virtual conversion.
-- Unnecessary operating system-level migration.
-
-The workload-based approach separates application migration from the underlying operating system image.
-
----
-
-## Architecture
-
-The following diagram represents the generalized migration architecture without exposing client-specific infrastructure.
+Application workloads and SQL Server are hosted on Azure Windows Server infrastructure. Azure DevOps provides deployment automation through a self-hosted agent.
 
 ```mermaid
 flowchart TB
-    A["Source Windows Server"]
-    B["IIS Applications"]
-    C["SQL Server Databases"]
+    subgraph ONPREM["On-Premises Environment"]
+        USERS["Internal Users"]
+        SOURCE["Source Infrastructure"]
+        FW["Firewall / VPN Appliance"]
+        AGENT["Azure DevOps Self-Hosted Agent"]
+    end
 
-    D["Microsoft Azure"]
-    E["Destination Windows Server"]
-    F["IIS Websites and Application Pools"]
-    G["SQL Server Express"]
+    subgraph AZURE["Microsoft Azure"]
+        VPN["Azure VPN Gateway"]
+        VNET["Azure Virtual Network"]
 
-    H["PowerShell Backup Automation"]
-    I["Network Backup Storage"]
-    J["Email Notifications"]
-    K["Windows Task Scheduler"]
+        subgraph SUBNET["Workload Subnet"]
+            VM["Windows Server 2022 VM"]
+            IIS["IIS Web Server"]
+            APP["Application Workloads"]
+            SQL["SQL Server"]
+        end
 
-    A --> B
-    A --> C
+        NSG["Network Security Group"]
+    end
 
-    B --> D
-    C --> D
+    DEVOPS["Azure DevOps Services"]
 
-    D --> E
-    E --> F
-    E --> G
+    USERS --> SOURCE
+    SOURCE --> FW
+    FW <-->|"Encrypted IPsec/IKE Tunnel"| VPN
+    VPN --> VNET
+    VNET --> SUBNET
+    VM --> IIS
+    IIS --> APP
+    APP --> SQL
+    NSG -.-> SUBNET
 
-    F <--> G
-
-    K --> H
-    G --> H
-    H --> I
-    H --> J
+    DEVOPS -->|"Deployment Pipeline"| AGENT
+    AGENT -->|"Deployment"| IIS
 ```
 
----
+> **VPN validation note:** The Site-to-Site VPN architecture and Azure networking components were part of the migration setup. However, the tunnel was observed in a disconnected state with no traffic during troubleshooting. End-to-end hybrid connectivity should therefore not be represented as successfully validated.
 
-## Implementation
+## 1. Azure Infrastructure Setup
 
-### Phase 1: Destination Infrastructure Preparation
+Prepared the Azure environment to host migrated application workloads.
 
-Prepared the destination Windows Server environment.
+### Infrastructure components
 
-Activities:
+- Azure Resource Group.
+- Azure Virtual Network.
+- Subnets for workload isolation.
+- Network Security Groups.
+- Windows Server 2022 Azure Virtual Machine.
+- Network interface and IP configuration.
+- Required inbound and outbound network access.
 
-- Provisioned Windows Server on Azure.
-- Verified network connectivity.
-- Installed IIS.
-- Installed SQL Server Express.
-- Configured SQL Server authentication.
-- Verified required services.
-- Prepared application hosting directories.
+### Implementation activities
 
-Validation:
+- Created and configured Azure networking resources.
+- Deployed Windows Server 2022 virtual machine.
+- Configured network interfaces and DNS settings.
+- Reviewed NSG rules for required application and administration traffic.
+- Configured Windows Server roles and prerequisites.
+- Prepared the server for IIS and SQL Server workloads.
 
-- IIS service availability.
-- HTTP and HTTPS listeners.
-- SQL Server instance availability.
-- Database status verification.
+## 2. Hybrid Connectivity – Site-to-Site VPN
 
-### Phase 2: IIS Application Configuration
+A Site-to-Site VPN architecture was included to establish encrypted communication between the on-premises environment and Azure.
 
-Configured IIS to host migrated application workloads.
-
-Activities:
-
-- Inspected existing websites and application pools.
-- Configured HTTP and HTTPS bindings.
-- Reviewed application pool environment variables.
-- Updated application database endpoints.
-- Created IIS configuration backups.
-- Validated local application responses.
-
-Tools:
-
-- PowerShell
-- IIS AppCmd
-- curl
-
-Example IIS configuration backup:
-
-```powershell
-$appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
-
-& $appcmd add backup "Before_Migration_Changes"
-```
-
-### Phase 3: SQL Server Setup and Connectivity
-
-Prepared SQL Server Express for application workloads.
-
-Activities:
-
-- Installed SQL Server Express.
-- Verified SQL Server service status.
-- Configured SQL authentication.
-- Verified SQL login availability.
-- Inspected database states.
-- Reviewed application connection strings.
-- Tested application-to-database connectivity.
-
-### Phase 4: Database Backup Automation
-
-Developed a PowerShell-based SQL Server backup workflow.
-
-Activities:
-
-1. Connect to SQL Server.
-2. Identify databases for backup.
-3. Execute database backup operations.
-4. Store backup files on network storage.
-5. Record execution details in log files.
-6. Send success and failure notifications.
-7. Handle backup errors.
-
----
-
-## IIS Configuration
-
-IIS configuration was managed through PowerShell and AppCmd.
-
-Key configuration areas:
-
-- Websites and applications.
-- Application pools.
-- Environment variables.
-- Hostname bindings.
-- HTTPS bindings.
-- Application connection strings.
-
-Configuration backups were created before bulk changes.
-
-Example:
-
-```powershell
-$appcmd = "$env:windir\System32\inetsrv\appcmd.exe"
-
-& $appcmd add backup "Before_Configuration_Update"
-```
-
-Validation included inspecting IIS sites, bindings, and local HTTP/HTTPS responses.
-
----
-
-## SQL Server Configuration
-
-SQL Server Express was configured to support migrated application workloads.
-
-Key activities:
-
-- SQL Server service verification.
-- SQL authentication configuration.
-- Database availability inspection.
-- Login verification.
-- Application connection-string updates.
-- Database connectivity testing.
-
-Database states were inspected to confirm that required databases were online.
-
----
-
-## Backup Automation
-
-The backup workflow used PowerShell and SQL Server SMO.
-
-### Backup Components
+### Architecture components
 
 | Component | Purpose |
 |---|---|
-| SQL Server Express | Database source |
-| PowerShell | Automation |
-| SQL Server SMO | Backup operations |
-| NAS / SMB | Backup destination |
-| Credential XML | Protected NAS credentials |
-| Log files | Execution history |
-| Microsoft 365 SMTP | Notifications |
+| On-premises VPN appliance | Provides the on-premises VPN endpoint |
+| Azure VPN Gateway | Provides the Azure VPN endpoint |
+| Local Network Gateway | Represents the on-premises VPN device and network configuration |
+| Azure Virtual Network | Hosts the migrated workloads |
+| GatewaySubnet | Dedicated subnet for the Azure VPN Gateway |
+| IPsec/IKE tunnel | Provides encrypted connectivity between both environments |
 
-### Backup Workflow
+### Connectivity flow
+
+```text
+On-Premises Network
+        |
+        v
+On-Premises Firewall / VPN Appliance
+        |
+        | Encrypted IPsec/IKE Tunnel
+        |
+        v
+Azure VPN Gateway
+        |
+        v
+Azure Virtual Network
+        |
+        v
+Azure Workload Subnet
+        |
+        +---- Windows Server / IIS
+        |
+        +---- SQL Server
+```
+
+### Implementation activities
+
+- Prepared Azure VPN Gateway infrastructure.
+- Configured the Local Network Gateway representation.
+- Defined the on-premises and Azure network parameters.
+- Configured the Site-to-Site VPN connection.
+- Reviewed VPN connection status.
+- Investigated tunnel connectivity and traffic status.
+
+### Validation status
+
+The VPN resources and connection architecture were configured as part of the migration work. However, the connection was observed as disconnected with zero traffic during troubleshooting.
+
+The VPN gateway also introduced ongoing Azure infrastructure costs, so temporary removal of the VPN resources was considered.
+
+**Important:** Successful end-to-end Site-to-Site VPN connectivity is not claimed as a completed validation.
+
+## 3. Windows Server 2022 Configuration
+
+Prepared the Azure virtual machine to host the application and database workloads.
+
+### Activities
+
+- Configured Windows Server 2022.
+- Installed required Windows Server roles and features.
+- Prepared IIS hosting prerequisites.
+- Configured server-level application requirements.
+- Reviewed Windows Firewall configuration.
+- Configured required network access.
+- Troubleshot service and application availability.
+
+## 4. IIS Application Hosting and Migration
+
+Configured IIS to host migrated application workloads.
+
+### Activities
+
+- Prepared IIS on the Azure Windows Server.
+- Configured websites and application pools.
+- Reviewed application pool identities and runtime settings.
+- Configured application bindings.
+- Configured HTTP and HTTPS access.
+- Reviewed SSL/TLS certificate configuration.
+- Updated application environment settings.
+- Identified and corrected outdated database connection endpoint references.
+- Troubleshot IIS configuration and application availability.
+
+### Application configuration migration
+
+Application configuration required careful review because existing settings contained references to the previous database environment.
+
+PowerShell and IIS configuration tools were used to inspect and update application pool environment variables.
+
+Changes were made with attention to preserving existing configuration values and avoiding unnecessary modifications.
+
+### IIS validation
+
+- Verified IIS service availability.
+- Checked HTTP and HTTPS listener availability.
+- Performed local HTTP/HTTPS requests.
+- Verified an application endpoint returned an HTTP success response.
+
+> A successful response from an individual endpoint does not establish that every application feature or database-dependent workflow is working correctly.
+
+## 5. SQL Server Configuration and Database Migration
+
+Prepared SQL Server on the Azure Windows Server environment and addressed database connectivity requirements.
+
+### Activities
+
+- Configured SQL Server instance connectivity.
+- Reviewed SQL Server network configuration.
+- Configured TCP connectivity.
+- Reviewed SQL Server authentication settings.
+- Verified database availability.
+- Reviewed database access and permissions.
+- Updated application database connection references.
+- Troubleshot SQL connectivity and migration-related database errors.
+
+### Database validation
+
+Validation included checking:
+
+- SQL Server service availability.
+- TCP listener availability.
+- Database online status.
+- Application database connection configuration.
+- SQL Server authentication and access requirements.
+
+Database availability alone does not establish that all application transactions or business workflows have been validated.
+
+## 6. Azure DevOps Self-Hosted Agent
+
+Configured a self-hosted Azure DevOps agent on Windows Server infrastructure to support deployment activities.
+
+### Activities
+
+- Prepared the Windows environment for the agent.
+- Configured the Azure DevOps agent.
+- Registered the agent with an agent pool.
+- Installed and configured the agent as a Windows service.
+- Verified agent service status.
+- Investigated agent connectivity and pipeline execution.
+- Reviewed pipeline execution on the self-hosted agent.
+
+### Deployment workflow
 
 ```mermaid
 flowchart TD
-    A["Start Backup Script"]
-    B["Connect to SQL Server"]
-    C["Identify Databases"]
-    D["Execute Database Backups"]
-    E["Store Backups on NAS"]
-    F["Write Execution Logs"]
-    G["Send Success Notification"]
-    H["Handle Backup Failure"]
-    I["Send Error Notification"]
-    J["Complete"]
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F --> G
-    G --> J
-    B --> H
-    D --> H
-    E --> H
-    H --> F
-    F --> I
-    I --> J
+    A["Developer Commit"] --> B["Azure DevOps Pipeline"]
+    B --> C["Build / Artifact Preparation"]
+    C --> D["Deployment Stage"]
+    D --> E["Self-Hosted Agent"]
+    E --> F["IIS Application Deployment"]
+    F --> G["Application Validation"]
 ```
 
-### Execute Backup
+## 7. CI/CD Pipeline Configuration
 
-```powershell
-.\database_backup_2.ps1
+Worked on Azure DevOps YAML pipeline configuration for deployment automation.
+
+### Pipeline responsibilities
+
+- Execute deployment stages.
+- Use the configured self-hosted agent pool.
+- Access build artifacts.
+- Execute application deployment scripts.
+- Deploy application files to IIS.
+- Support controlled database migration/deployment steps.
+- Capture execution logs and troubleshooting information.
+
+### Pipeline troubleshooting
+
+Investigated:
+
+- Agent pool selection.
+- Self-hosted agent availability.
+- Pipeline execution and job assignment.
+- Artifact paths.
+- PowerShell execution errors.
+- IIS deployment issues.
+- SQL migration failures.
+- Migration log and failure log analysis.
+
+The pipeline was reviewed and used during migration activities. Individual application and database deployment results should be assessed separately rather than assuming every pipeline stage completed successfully.
+
+## 8. SQL Server Backup Automation
+
+Developed PowerShell-based automation for SQL Server database backups.
+
+### Backup workflow
+
+```mermaid
+flowchart TD
+    A["Scheduled Task"] --> B["PowerShell Backup Script"]
+    B --> C["Connect to SQL Server"]
+    C --> D["Generate Database Backups"]
+    D --> E["Copy / Store Backups on Network Storage"]
+    E --> F["Verify Backup Files"]
+    F --> G["Generate Logs"]
+    G --> H["Send Notification"]
 ```
 
-### Credential Management
+### Automation features
 
-NAS credentials were recreated under the intended Windows execution account after encountering a Windows DPAPI decryption issue.
+- PowerShell-based SQL Server backup execution.
+- Backup destination on network storage.
+- SQL Server PowerShell module integration.
+- Credential handling using Windows-protected credential export.
+- Backup execution logging.
+- Backup file verification.
+- Email notification integration.
+- Scheduled execution configuration.
 
-Example:
+### Scheduled execution
 
-```powershell
-$Credential = Get-Credential
+A daily scheduled backup at 1:00 AM was planned using Windows Task Scheduler.
 
-$Credential |
-    Export-Clixml "C:\BackupAutomation\NAS-Credential.xml"
-```
+The script execution and manual backup process were tested. Final scheduled-task registration and unattended scheduled execution should be considered unverified until the task's execution history and resulting backup files are checked.
 
-Credential verification:
+## 9. Troubleshooting and Problem Resolution
 
-```powershell
-$Credential = Import-Clixml "C:\BackupAutomation\NAS-Credential.xml"
+The migration involved troubleshooting infrastructure, application hosting, database connectivity, and automation issues.
 
-$Credential.UserName
-```
+| Area | Challenge | Investigation / Resolution |
+|---|---|---|
+| Hybrid connectivity | VPN tunnel disconnected | Reviewed VPN configuration and connection status |
+| IIS | Application availability issues | Checked bindings, application pools, and HTTP/HTTPS listeners |
+| Application configuration | Outdated database endpoint references | Inspected and updated IIS application pool environment variables |
+| SQL Server | Application database connectivity | Reviewed TCP configuration, listener, and connection settings |
+| Azure DevOps | Agent and pipeline execution | Checked agent service, pool configuration, and YAML pipeline |
+| Database migration | SQL migration failures | Reviewed migration logs and failure logs |
+| Backup automation | Credential import failure | Recreated credential export under the intended Windows account |
+| Backup automation | Missing SQL Server PowerShell module | Installed and verified the SqlServer module |
+| Task Scheduler | Scheduled execution setup | Corrected task registration parameters and prepared verification |
 
-**Note:** PowerShell credential exports protected by DPAPI are generally tied to the Windows user and machine context. The scheduled task must use a compatible account and execution context.
+## 10. Security Considerations
 
----
+Security was considered throughout the infrastructure and migration work.
 
-## Scheduled Backups
+- Avoid exposing administrative services directly to the public internet.
+- Restrict network access through NSGs and Windows Firewall.
+- Use encrypted hybrid connectivity where required.
+- Use HTTPS for application access.
+- Protect backup credentials.
+- Avoid storing passwords directly in scripts.
+- Restrict SQL Server access to required sources.
+- Use appropriate service identities and permissions.
+- Review application configuration before deployment.
+- Keep production-specific information out of public documentation.
 
-Prepared a recurring backup task using Windows Task Scheduler.
+## 11. Project Validation Summary
 
-| Setting | Configuration |
+| Component | Status |
 |---|---|
-| Task Name | Daily SQL Database Backup |
-| Frequency | Daily |
-| Execution Time | 01:00 AM |
-| Execution Method | PowerShell |
-| Script | database_backup_2.ps1 |
-| Execution Privilege | Highest |
-| Missed Execution | Start when available |
-| Retry Attempts | 3 |
-| Retry Interval | 5 minutes |
-| Concurrent Execution | Ignore new instance |
-
-### Verify Scheduled Execution
-
-```powershell
-Get-ScheduledTaskInfo -TaskName "Daily SQL Database Backup" |
-    Format-List LastRunTime, LastTaskResult, NextRunTime
-```
-
-A successful task execution normally reports:
-
-```text
-LastTaskResult : 0
-```
-
-The backup file must also be verified at the destination. A successful Task Scheduler result alone does not prove backup integrity.
-
----
-
-## Troubleshooting
-
-| Issue | Resolution |
-|---|---|
-| Application configuration referenced an old database endpoint | Updated IIS application pool environment variables |
-| IIS configuration changes required rollback protection | Created AppCmd backups |
-| Local hostname connectivity issue | Investigated hostname resolution and private/public IP connectivity |
-| NAS credential decryption failure | Recreated credentials under the intended Windows account |
-| SQL Server PowerShell module missing | Installed SqlServer module |
-| Custom Event Log source unavailable | Created the event source |
-| Recurring backup execution required automation | Prepared Windows Task Scheduler configuration |
-
-### Missing SQL Server PowerShell Module
-
-Installation:
-
-```powershell
-Install-Module SqlServer -Scope AllUsers -Force -AllowClobber
-```
-
-Verification:
-
-```powershell
-Import-Module SqlServer -Force
-
-Get-Command Backup-SqlDatabase
-```
-
-### Event Log Source
-
-Create the custom event source from elevated PowerShell:
-
-```powershell
-New-EventLog -LogName Application -Source "SQLBackupAutomation"
-```
-
----
-
-## Security Considerations
-
-The implementation incorporated the following operational safeguards:
-
-- Backed up IIS configuration before modifications.
-- Avoided exposing passwords in scripts and logs.
-- Used Windows-protected credential exports.
-- Restricted access to credential files.
-- Used controlled access to network backup storage.
-- Included execution logging and email notifications.
-- Avoided unnecessary service restarts.
-- Validated configuration changes after implementation.
-
-### Recommended Production Improvements
-
-- Dedicated least-privilege backup accounts.
-- Encrypted database backups.
-- Secure credential storage and rotation.
-- Automated backup retention management.
-- Periodic database restore testing.
-- Monitoring for backup failures.
-- Documented rollback procedures.
-- Network access restrictions for backup storage.
-
----
-
-## Validation
-
-| Validation | Status |
-|---|---|
-| Destination Windows Server prepared | Completed |
-| IIS installed and configured | Completed |
-| SQL Server Express installed | Completed |
-| Database availability inspected | Completed |
-| IIS bindings tested locally | Completed |
-| Application database endpoints updated | Completed |
-| NAS credential decryption issue resolved | Completed |
-| SqlServer PowerShell module installed | Completed |
-| Backup script executed successfully | Completed |
-| Email notification tested | Completed |
-| Scheduled task registration | Verify |
-| Scheduled backup execution | Verify |
+| Azure Windows Server VM | Configured |
+| Azure VNet and subnet | Configured |
+| NSG and network rules | Configured / reviewed |
+| IIS hosting | Configured |
+| HTTP/HTTPS local testing | Verified |
+| Individual application endpoint | HTTP success response verified |
+| SQL Server configuration | Configured |
+| Database availability | Verified |
+| Azure DevOps self-hosted agent | Configured and service checked |
+| Pipeline execution | Used and troubleshooting performed |
+| Site-to-Site VPN resources | Configured |
+| Site-to-Site VPN end-to-end connectivity | Not verified; tunnel observed disconnected |
+| PowerShell SQL backup | Manual execution verified |
+| Backup file verification | Implemented in script |
+| Daily scheduled backup | Registration and unattended execution not yet verified |
 | Database restore test | Not documented |
 
----
+## 12. Skills Demonstrated
 
-## Skills Demonstrated
+### Microsoft Azure
+- Azure Virtual Machines
+- Azure Virtual Network
+- Subnet and NSG configuration
+- Azure VPN Gateway
+- Local Network Gateway
+- Site-to-Site VPN architecture
 
-### Cloud Infrastructure
-- Microsoft Azure VM administration.
-- Windows Server provisioning.
-- Workload migration planning.
-
-### Windows Administration
-- IIS website management.
-- Application pool configuration.
-- HTTP/HTTPS binding management.
-- Windows network diagnostics.
+### Windows Server Administration
+- Windows Server 2022
+- IIS configuration
+- Windows services
+- Windows Firewall
+- PowerShell administration
 
 ### Database Administration
-- SQL Server Express.
-- SQL authentication.
-- Database connectivity.
-- SQL backup automation.
-- SMO integration.
+- SQL Server configuration
+- TCP connectivity
+- SQL authentication
+- Database availability and permissions
+- SQL Server backup automation
+
+### DevOps
+- Azure DevOps
+- YAML pipelines
+- Self-hosted agents
+- Artifact deployment
+- Application deployment automation
+- Pipeline troubleshooting
 
 ### Automation
-- PowerShell scripting.
-- IIS AppCmd.
-- Windows Task Scheduler.
-- SMB storage integration.
-- Logging and email notifications.
+- PowerShell scripting
+- Windows Task Scheduler
+- Backup verification
+- Logging and notification automation
 
-### Troubleshooting
-- Windows DPAPI credential issues.
-- PowerShell module dependencies.
-- IIS configuration.
-- Application connectivity.
-- Backup automation failures.
+## 13. Resume Highlights
 
----
+- Worked on an on-premises to Microsoft Azure workload migration involving Windows Server 2022, IIS-hosted applications, and SQL Server.
+- Configured Azure networking infrastructure, including VNets, subnets, NSGs, and Site-to-Site VPN components.
+- Prepared Windows Server 2022 infrastructure for IIS application hosting and SQL Server workloads.
+- Configured IIS websites, application pools, bindings, HTTPS, and application environment settings.
+- Troubleshot application-to-database connectivity and SQL Server configuration.
+- Configured an Azure DevOps self-hosted agent and worked on YAML-based application deployment pipelines.
+- Developed PowerShell automation for SQL Server backups, logging, verification, and email notifications.
 
-## Resume Highlights
+## 14. Confidentiality
 
-**Windows Server Workload Migration & Backup Automation — Microsoft Azure**
+This repository is an independently written technical case study intended to demonstrate infrastructure administration, cloud migration, automation, and troubleshooting experience.
 
-- Prepared Azure-hosted Windows Server infrastructure for application and database workloads.
-- Configured IIS websites, application pools, environment variables, and HTTP/HTTPS bindings.
-- Implemented SQL Server Express configuration and database connectivity validation.
-- Automated SQL database backup workflows using PowerShell and SQL Server SMO.
-- Integrated NAS-based backup storage and Microsoft 365 email notifications.
-- Troubleshot Windows credential encryption, PowerShell dependencies, IIS configuration, and connectivity.
-- Prepared recurring backup execution using Windows Task Scheduler.
+It does not contain:
 
----
+- Client or employer names.
+- Internal company domains or hostnames.
+- Production IP addresses.
+- Credentials, tokens, or secrets.
+- Proprietary application source code.
+- Production database names or customer information.
+- Confidential architecture diagrams or configuration exports.
 
-## Confidentiality Notice
+All examples and diagrams are generalized for portfolio and educational purposes.
 
-This repository contains an anonymized technical case study.
+## Author
 
-The following information has intentionally been excluded:
+**Cloud & Infrastructure Administration | Azure | Windows Server | IIS | SQL Server | DevOps**
 
-- Client and employer identities.
-- Internal server names and IP addresses.
-- Private DNS names and domains.
-- Proprietary application names.
-- Database names and schemas.
-- Passwords, access tokens, and credentials.
-- Production configuration files.
-- Actual database backups and unredacted logs.
-
-This documentation focuses on general infrastructure administration, migration techniques, automation, troubleshooting, and operational practices.
-
-Review applicable employment agreements, confidentiality obligations, and intellectual property policies before public publication.
-
----
-
-**Project Category:** Cloud Infrastructure | Windows Server | IIS | SQL Server | PowerShell | Migration Automation
+- Portfolio: https://rushabhsawant.netlify.app
+- LinkedIn: https://linkedin.com/in/rushabh-sawant
