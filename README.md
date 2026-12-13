@@ -429,31 +429,12 @@ Security was considered throughout the infrastructure and migration work.
 - Backup verification
 - Logging and notification automation
 
-## 13. Resume Highlights
 
-- Worked on an on-premises to Microsoft Azure workload migration involving Windows Server 2022, IIS-hosted applications, and SQL Server.
-- Configured Azure networking infrastructure, including VNets, subnets, NSGs, and Site-to-Site VPN components.
-- Prepared Windows Server 2022 infrastructure for IIS application hosting and SQL Server workloads.
-- Configured IIS websites, application pools, bindings, HTTPS, and application environment settings.
-- Troubleshot application-to-database connectivity and SQL Server configuration.
-- Configured an Azure DevOps self-hosted agent and worked on YAML-based application deployment pipelines.
-- Developed PowerShell automation for SQL Server backups, logging, verification, and email notifications.
-
-## 14. Confidentiality
+## 13. Confidentiality
 
 This repository is an independently written technical case study intended to demonstrate infrastructure administration, cloud migration, automation, and troubleshooting experience.
 
-It does not contain:
-
-- Client or employer names.
-- Internal company domains or hostnames.
-- Production IP addresses.
-- Credentials, tokens, or secrets.
-- Proprietary application source code.
-- Production database names or customer information.
-- Confidential architecture diagrams or configuration exports.
-
-All examples and diagrams are generalized for portfolio and educational purposes.
+All examples and diagrams are generalized for educational purposes.
 
 ## Author
 
